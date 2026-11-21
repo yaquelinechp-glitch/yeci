@@ -5,6 +5,8 @@ import { authApi } from '../../services/api';
 import { useAuthStore } from '../../store/auth';
 import Header from '../../components/layout/Header';
 
+const DEMO_PASSWORD = 'admin123';
+
 function LoginForm() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -19,6 +21,20 @@ function LoginForm() {
     if (user) navigate(user.role === 'admin' ? '/admin' : '/partner', { replace: true });
   }, [user, navigate]);
 
+  const signIn = async (loginEmail: string, loginPassword: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await authApi.login(loginEmail, loginPassword);
+      setAuth(res.data.user, res.data.access_token);
+      navigate(res.data.user.role === 'admin' ? '/admin' : '/partner', { replace: true });
+    } catch (err: any) {
+      setError(err?.response?.data?.detail || t('auth.loginError'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -27,16 +43,14 @@ function LoginForm() {
       setError(t('auth.errEmail'));
       return;
     }
-    setLoading(true);
-    try {
-      const res = await authApi.login(email, password);
-      setAuth(res.data.user, res.data.access_token);
-      navigate(res.data.user.role === 'admin' ? '/admin' : '/partner');
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || t('auth.loginError'));
-    } finally {
-      setLoading(false);
-    }
+    await signIn(email, password);
+  };
+
+  const handleDemoLogin = (demoEmail: string) => {
+    setEmail(demoEmail);
+    setPassword(DEMO_PASSWORD);
+    setEmailError('');
+    void signIn(demoEmail, DEMO_PASSWORD);
   };
 
   const handleEmailInput = (value: string) => {
@@ -93,18 +107,18 @@ function LoginForm() {
             <div className="mt-8 pt-6 border-t border-gray-100">
               <p className="text-xs text-gray-400 text-center mb-3">{t('auth.demoLabel')}</p>
               <div className="flex flex-col gap-2">
-                <button type="button" onClick={() => { setEmail('admin@aconso.com'); setPassword('admin123'); setError(''); }}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm">
+                <button type="button" disabled={loading} onClick={() => handleDemoLogin('admin@aconso.com')}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   <span className="font-medium text-gray-700">{t('auth.demoAdmin')}</span>
                   <span className="text-gray-400 text-xs">admin@aconso.com</span>
                 </button>
-                <button type="button" onClick={() => { setEmail('l.brandt@hanseatic-hr.de'); setPassword('admin123'); setError(''); }}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm">
+                <button type="button" disabled={loading} onClick={() => handleDemoLogin('l.brandt@hanseatic-hr.de')}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   <span className="font-medium text-gray-700">{t('auth.demoHanseatic')}</span>
                   <span className="text-gray-400 text-xs">l.brandt@hanseatic-hr.de</span>
                 </button>
-                <button type="button" onClick={() => { setEmail('m.kessler@alpenblick-consulting.ch'); setPassword('admin123'); setError(''); }}
-                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm">
+                <button type="button" disabled={loading} onClick={() => handleDemoLogin('m.kessler@alpenblick-consulting.ch')}
+                  className="flex items-center justify-between px-4 py-2.5 rounded-lg border border-gray-200 hover:border-aconso-400 hover:bg-aconso-50 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed">
                   <span className="font-medium text-gray-700">{t('auth.demoAlpenblick')}</span>
                   <span className="text-gray-400 text-xs">m.kessler@alpenblick-consulting.ch</span>
                 </button>

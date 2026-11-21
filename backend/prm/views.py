@@ -148,6 +148,7 @@ def login_view(request):
     if security.is_rate_limited(ip):
         return Response({"detail": "Demasiados intentos. Intenta de nuevo en 15 minutos."}, status=429)
 
+    member = None
     try:
         user = Partner.objects.get(email=email)
     except Partner.DoesNotExist:
@@ -161,12 +162,17 @@ def login_view(request):
         if not member.password_hash or not bcrypt.checkpw(password.encode(), member.password_hash.encode()):
             security.record_login_attempt(ip, False)
             return Response({"detail": "Credenciales incorrectas"}, status=401)
-        partner = member.partner
-        if partner.status != "activo":
+        user = member.partner
+        if user.status != "activo":
             security.record_login_attempt(ip, False)
             return Response({"detail": "El partner no está activo"}, status=403)
+
+    if not user.password_hash or not bcrypt.checkpw(password.encode(), user.password_hash.encode()):
+        security.record_login_attempt(ip, False)
+        return Response({"detail": "Credenciales incorrectas"}, status=401)
+
     security.record_login_attempt(ip, True)
-    return Response(_make_user_response(user))
+    return Response(_make_user_response(user, member))
 
 
 @api_view(["GET", "PUT"])
