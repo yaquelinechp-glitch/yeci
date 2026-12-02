@@ -178,7 +178,7 @@ export interface LmsReport {
 export interface PartnerStats {
   my_deals: number;
   active_deals: number;
-  closed_deals: number;
+  completed_deals: number;
   total_revenue: number;
   my_commissions: number;
   pending_commissions: number;
