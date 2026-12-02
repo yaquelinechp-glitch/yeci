@@ -72,7 +72,7 @@ export default function Sidebar({ mobileOpen, onClose }: Props) {
       <aside className={`w-64 bg-gradient-to-b from-[#1b4a6b] via-[#123a5c] to-[#0b2d47] text-[#bfe3f5] flex flex-col fixed left-0 top-16 bottom-0 z-50 border-r border-white/10 transition-transform duration-300 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:sticky lg:left-auto lg:bottom-auto lg:h-[calc(100dvh-4rem)] lg:w-max lg:min-w-[11rem] lg:translate-x-0`}>
-      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col gap-1 px-3 py-3">
+      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col justify-evenly px-3 py-3">
         {links.map((link) => {
           const isActive = location.pathname === link.to;
           return (
