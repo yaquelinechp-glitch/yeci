@@ -144,57 +144,14 @@ h1, h2, h3, h4, h5, h6 {
   .reveal-visible { animation: none; }
 }
 
-/* Modern phase transitions */
-@keyframes blur-out {
-  0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-  100% { opacity: 0; transform: translateY(-28px) scale(1.04); filter: blur(10px); }
-}
-
-@keyframes blur-in {
-  0% { opacity: 0; transform: translateY(28px) scale(0.96); filter: blur(10px); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-}
-
+/* One-shot entrance used by the landing hero */
 @keyframes rise-in {
   0% { opacity: 0; transform: translateY(20px); filter: blur(6px); }
   100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-.animate-blur-out {
-  animation: blur-out 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.animate-blur-in {
-  animation: blur-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .animate-rise-in {
   animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Card carousel page-turn cycle */
-@keyframes card-out {
-  0% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
-  100% { opacity: 0; transform: rotateY(-80deg) translateX(-130px) scale(0.88); }
-}
-
-@keyframes card-in {
-  0% { opacity: 0; transform: rotateY(80deg) translateX(130px) scale(0.88); }
-  100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
-}
-
-.cards-anim-out {
-  transform-origin: left center;
-  animation: card-out 0.62s cubic-bezier(0.5, 0, 0.35, 1) forwards;
-}
-
-.cards-anim-in {
-  transform-origin: right center;
-  animation: card-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.flip-perspective {
-  perspective: 1200px;
 }
 
 @layer components {

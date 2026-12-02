@@ -1,215 +1,122 @@
-import { useState, useEffect, useRef } from 'react';
+import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { IconBook, IconBriefcase, IconChart, IconCheck, IconTarget } from './icons';
 
-const PHASE1_DURATION = 4300;
-const STEP_INTERVAL = 700;
-const CARD_INTERVAL = 2600;
-const FADE_MS = 850;
-const EXIT_MS = 1350;
+const FEATURE_ICONS: ComponentType<{ className?: string }>[] = [IconBriefcase, IconBook, IconChart];
 
 export default function AnimatedHero() {
   const { t } = useTranslation();
-  const [phase, setPhase] = useState<1 | 2 | 3 | 4>(1);
-  const [exiting, setExiting] = useState(false);
-  const [phase2Step, setPhase2Step] = useState(-1);
-  const [cardIdx, setCardIdx] = useState(0);
-  const [cardTurn, setCardTurn] = useState(false);
-  const [phase2In, setPhase2In] = useState(false);
-
-  const steps: string[] = t('landing.steps', { returnObjects: true }) as string[];
-  const benefits: { title: string; desc: string }[] = t('landing.benefits', { returnObjects: true }) as any[];
-
-  const timers = useRef<number[]>([]);
-
-  const clearTimers = () => timers.current.forEach(id => clearTimeout(id));
-  timers.current = [];
-
-  const schedule = (fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timers.current.push(id);
-    return id;
-  };
-
-  // Phase 1 → 2 (modern staggered blur transition)
-  useEffect(() => {
-    if (phase !== 1) return;
-    schedule(() => setExiting(true), PHASE1_DURATION);
-    schedule(() => { setPhase(2); setExiting(false); setPhase2In(true); }, PHASE1_DURATION + EXIT_MS);
-    schedule(() => setPhase2In(false), PHASE1_DURATION + EXIT_MS + FADE_MS);
-    return clearTimers;
-  }, [phase]);
-
-  // Phase 2: light up steps, then → 3
-  useEffect(() => {
-    if (phase !== 2) return;
-    let step = 0;
-    const id = window.setInterval(() => {
-      setPhase2Step(step);
-      step++;
-      if (step >= steps.length) {
-        window.clearInterval(id);
-        schedule(() => setExiting(true), 1200);
-        schedule(() => { setPhase(3); setExiting(false); setCardIdx(0); setCardTurn(false); }, 1200 + EXIT_MS);
-      }
-    }, STEP_INTERVAL);
-    return () => { window.clearInterval(id); clearTimers(); };
-  }, [phase]);
-
-  // Phase 3: rotate cards like a page-turn cycle, then → 4 (login invite)
-  useEffect(() => {
-    if (phase !== 3) return;
-    const cyclesRef = { n: 0 };
-    const id = window.setInterval(() => {
-      setCardTurn(true);
-      setTimeout(() => {
-        cyclesRef.n++;
-        setCardIdx(prev => (prev + 1) % benefits.length);
-        setCardTurn(false);
-        if (cyclesRef.n >= 3) {
-          window.clearInterval(id);
-          setExiting(true);
-          schedule(() => { setPhase(4); setExiting(false); }, 900);
-        }
-      }, 620);
-    }, CARD_INTERVAL);
-    return () => window.clearInterval(id);
-  }, [phase]);
-
-  const nextCardIdx = (cardIdx + 1) % benefits.length;
-
-  const exitCls = (delay: number) =>
-    exiting ? `animate-blur-out` : `animate-rise-in`;
-  const exitStyle = (delay: number) => ({ animationDelay: exiting ? `${delay * 0.12}s` : `${0.15 + delay * 0.15}s` });
+  const benefits = t('landing.benefits', { returnObjects: true }) as { title: string; desc: string }[];
+  const steps = t('landing.steps', { returnObjects: true }) as string[];
 
   return (
-    <section id="program" className="gradient-hero relative overflow-hidden min-h-[calc(100dvh-64px)] flex items-center justify-center py-16 scroll-mt-16">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyem0wLTRWMjhIMjR2Mmgxem0tMS0yNXYySDIzdi0yaDJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,0,0,0.25),transparent_60%)]" />
+    <section id="program" className="gradient-hero relative overflow-hidden scroll-mt-16">
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyem0wLTRWMjhIMjR2Mmgxem0tMS0yNXYySDIzdi0yaDJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-60" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,0,0,0.28),transparent_62%)]" />
+      <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/10 blur-3xl" />
+      <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-brand-green/20 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-6">
-        {/* PHASE 1 — Hero + Qué incluye */}
-        {phase === 1 && (
-          <div className="text-center">
-            <div className={exitCls(0)} style={exitStyle(0)}>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
-                {t('landing.title')} <span className="text-accent-400">{t('landing.titleHighlight')}</span>
-              </h1>
-            </div>
-            <div className={exitCls(1)} style={exitStyle(1)}>
-              <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto leading-relaxed">
-                {t('landing.subtitle')}
-              </p>
-            </div>
-            <div className={exitCls(2)} style={exitStyle(2)}>
-              <Link to="/login" className="inline-block btn-primary !bg-accent-500 !text-aconso-800 text-lg !px-8 !py-3 shadow-lg shadow-accent-500/30">
+      <div className="relative z-10 max-w-6xl mx-auto px-6 pt-16 pb-14 lg:pt-24 lg:pb-20">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+          {/* Copy */}
+          <div className="text-center lg:text-left animate-fade-in">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90">
+              <span className="w-2 h-2 rounded-full bg-accent-400" />
+              {t('landing.programTitle')}
+            </span>
+
+            <h1 className="mt-6 text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-[1.05]">
+              {t('landing.title')} <span className="text-accent-400">{t('landing.titleHighlight')}</span>
+            </h1>
+
+            <p className="mt-5 text-lg md:text-xl text-white/80 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              {t('landing.subtitle')}
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
+              <Link
+                to="/login"
+                className="btn-primary !bg-accent-500 !text-aconso-800 text-base !px-7 !py-3 shadow-lg shadow-accent-500/30"
+              >
                 {t('landing.cta')}
               </Link>
+              <a
+                href="#features"
+                className="inline-flex items-center justify-center rounded-[11px] border-2 border-white/30 px-7 py-3 text-base font-semibold text-white hover:bg-white/10 transition-colors"
+              >
+                {t('landing.ctaSecondary')}
+              </a>
             </div>
 
-            <div className={`mt-14 ${exitCls(3)}`} style={exitStyle(3)}>
-              <h2 className="text-xl md:text-2xl font-bold text-white mb-8">{t('landing.ctaSecondary')}</h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto">
-              {benefits.map((b, i) => (
-                <div key={i}
-                  className={`bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 px-6 py-6 text-left ${exiting ? 'animate-blur-out' : 'animate-rise-in'}`}
-                  style={{ animationDelay: exiting ? `${0.4 + i * 0.12}s` : `${1 + i * 0.25}s` }}>
-                  <h3 className="text-white font-semibold text-base">{b.title}</h3>
-                </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 justify-center lg:justify-start text-sm text-white/75">
+              {benefits.map((b) => (
+                <span key={b.title} className="inline-flex items-center gap-2">
+                  <IconCheck className="w-4 h-4 text-accent-400" />
+                  {b.title}
+                </span>
               ))}
             </div>
           </div>
-        )}
 
-        {/* PHASE 2 — Pasos del programa alumbrándose */}
-        {phase === 2 && (
-          <div className="text-center">
-            <h2 className={`text-3xl md:text-4xl font-bold text-white mb-12 ${exiting ? 'animate-blur-out' : 'animate-blur-in'}`}
-              style={{ animationDelay: exiting ? undefined : '0.05s' }}>
-              {t('landing.programTitle')}
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 max-w-5xl mx-auto">
-              {steps.map((step, i) => {
-                const lit = i <= phase2Step;
-                return (
-                  <div key={i}
-                    className={`text-center transition-all duration-500 ease-out ${exiting ? 'animate-blur-out' : phase2In ? 'animate-blur-in' : ''}`}
-                    style={{ opacity: lit ? 1 : 0.2, transform: lit ? 'scale(1)' : 'scale(0.9)', animationDelay: exiting ? `${0.2 + i * 0.06}s` : phase2In ? `${0.1 + i * 0.05}s` : undefined }}>
-                    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-full border-4 flex items-center justify-center text-xl md:text-2xl font-bold mx-auto mb-3 transition-all duration-500 ${lit ? 'bg-white border-accent-400 text-aconso-600 shadow-lg shadow-accent-400/30' : 'bg-white/20 border-white/20 text-white/50'}`}>
-                      {i + 1}
+          {/* Portal preview */}
+          <div className="animate-rise-in" style={{ animationDelay: '0.15s' }}>
+            <div className="rounded-3xl bg-white/95 shadow-2xl shadow-aconso-900/25 border border-white/60 overflow-hidden backdrop-blur">
+              <div className="flex items-center gap-2 px-5 py-3 border-b border-gray-100 bg-gray-50/80">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                <span className="ml-2 text-xs font-semibold text-gray-500">{t('landing.programTitle')}</span>
+                <span className="ml-auto badge bg-emerald-100 text-emerald-700">Live</span>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-3">
+                {benefits.map((b, i) => {
+                  const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
+                  return (
+                    <div key={b.title} className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
+                      <span className="w-10 h-10 rounded-xl bg-aconso-100 text-aconso-600 flex items-center justify-center shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-gray-900 text-sm">{b.title}</div>
+                        <div className="text-xs text-gray-500 mt-0.5 leading-relaxed">{b.desc}</div>
+                      </div>
                     </div>
-                    <h3 className={`font-semibold text-sm mb-1 transition-colors duration-500 ${lit ? 'text-white' : 'text-white/40'}`}>
-                      {step}
-                    </h3>
-                    <p className={`text-xs leading-tight transition-colors duration-500 ${lit ? 'text-white/70' : 'text-white/20'}`}>
-                      {t(`landing.stepDesc${i}`) || ''}
-                    </p>
+                  );
+                })}
+
+                <div className="pt-2">
+                  <div className="flex items-center justify-between text-xs text-gray-500 mb-1.5">
+                    <span className="inline-flex items-center gap-1.5">
+                      <IconTarget className="w-3.5 h-3.5 text-aconso-500" />
+                      {steps[0]}
+                    </span>
+                    <span className="font-semibold text-aconso-600">100%</span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* PHASE 3 — Funciones del Portal (rotating cards) */}
-        {phase === 3 && (
-          <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-12 animate-rise-in">
-              {t('landing.benefitsTitle')}
-            </h2>
-            <div className="flex justify-center">
-              <div className="flip-perspective w-full max-w-sm sm:max-w-md md:w-96">
-                <div className="relative w-full min-h-[16rem] md:h-64" style={{ transformStyle: 'preserve-3d' }}>
-                  {/* Current card exits while next enters */}
-                  {cardTurn && (
-                    <div className="absolute inset-0 cards-anim-out rounded-3xl bg-white/10 backdrop-blur-sm border border-white/20 p-6 sm:p-8 flex flex-col items-center justify-center text-center overflow-hidden">
-                      <h3 className="text-white text-xl font-bold mb-3">{benefits[cardIdx]?.title}</h3>
-                      <p className="text-white/70 text-sm leading-relaxed">{benefits[cardIdx]?.desc}</p>
-                    </div>
-                  )}
-                  <div key={cardTurn ? `in-${cardIdx}` : `cur-${cardIdx}`}
-                    className={`absolute inset-0 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/20 p-6 sm:p-8 flex flex-col items-center justify-center text-center overflow-hidden ${cardTurn ? 'cards-anim-in' : ''}`}>
-                    <h3 className="text-white text-xl font-bold mb-3">{benefits[cardTurn ? nextCardIdx : cardIdx]?.title}</h3>
-                    <p className="text-white/70 text-sm leading-relaxed">{benefits[cardTurn ? nextCardIdx : cardIdx]?.desc}</p>
+                  <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                    <div className="h-full w-full rounded-full bg-gradient-to-r from-aconso-500 via-brand-blue to-brand-green" />
                   </div>
                 </div>
               </div>
             </div>
-            {/* Dots indicator */}
-            <div className="flex justify-center gap-3 mt-8">
-              {benefits.map((_, i) => (
-                <div key={i} className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${i === cardIdx ? 'bg-accent-400 scale-125' : 'bg-white/30'}`} />
-              ))}
-            </div>
           </div>
-        )}
+        </div>
 
-        {/* PHASE 4 — Login invite */}
-        {phase === 4 && (
-          <div className="text-center py-8">
-            <div className="animate-blur-in" style={{ animationDelay: '0.05s' }}>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-5">
-                {t('landing.ctaTitle')}
-              </h2>
-            </div>
-            <div className="animate-blur-in" style={{ animationDelay: '0.25s' }}>
-              <p className="text-lg text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
-                {t('landing.ctaDesc')}
-              </p>
-            </div>
-            <div className="animate-blur-in" style={{ animationDelay: '0.45s' }}>
-              <div className="flex flex-wrap gap-4 justify-center items-center">
-                <Link to="/login" className="btn-primary !bg-accent-500 !text-aconso-800 text-lg !px-9 !py-3.5 shadow-lg shadow-accent-500/40">
-                  {t('landing.cta')}
-                </Link>
-                <Link to="/register" className="btn-secondary !border-white/30 !text-white hover:!bg-white/10 text-lg !px-9 !py-3.5">
-                  {t('auth.registerTitle')}
-                </Link>
+        {/* Program steps — static, no carousel */}
+        <div id="features" className="mt-14 lg:mt-20 scroll-mt-20">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            {steps.map((step, i) => (
+              <div key={step} className="rounded-2xl border border-white/15 bg-white/10 px-3 py-3 text-center backdrop-blur-sm">
+                <div className="mx-auto mb-2 w-7 h-7 rounded-full bg-accent-400 text-aconso-800 text-xs font-bold flex items-center justify-center">
+                  {i + 1}
+                </div>
+                <div className="text-xs font-semibold text-white leading-snug">{step}</div>
               </div>
-            </div>
+            ))}
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
