@@ -71,8 +71,8 @@ export default function Sidebar({ mobileOpen, onClose }: Props) {
       )}
       <aside className={`w-64 bg-gradient-to-b from-[#1b4a6b] via-[#123a5c] to-[#0b2d47] text-[#bfe3f5] flex flex-col fixed left-0 top-16 bottom-0 z-50 border-r border-white/10 transition-transform duration-300 ${
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
-      } lg:translate-x-0`}>
-      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col justify-evenly px-3 py-3">
+      } lg:sticky lg:left-auto lg:bottom-auto lg:h-[calc(100dvh-4rem)] lg:w-max lg:min-w-[11rem] lg:translate-x-0`}>
+      <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col gap-1 px-3 py-3">
         {links.map((link) => {
           const isActive = location.pathname === link.to;
           return (
@@ -82,8 +82,8 @@ export default function Sidebar({ mobileOpen, onClose }: Props) {
               onClick={onClose}
               className={`flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-all duration-200 ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#357fae] via-[#1b4a6b]/80 to-transparent text-white font-semibold shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.28)]'
-                  : 'text-[#bfe3f5]/90 hover:bg-gradient-to-r hover:from-[#357fae] hover:via-[#1b4a6b]/80 hover:to-transparent hover:text-white'
+                  ? 'bg-gradient-to-r from-[#357fae] to-[#1b4a6b] text-white font-semibold shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.28)]'
+                  : 'text-[#bfe3f5]/90 hover:bg-white/10 hover:text-white'
               }`}
             >
               <span className={isActive ? 'font-medium' : ''}>{link.label}</span>
