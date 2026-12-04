@@ -51,39 +51,79 @@ Todas las cuentas usan la misma contraseña demo. Son cuentas ficticias.
 
 ## Ejecutar en local
 
-Requisitos: Node 20+, Python 3.14+.
+Requisitos:
+- **Python 3.12+** (probado con 3.14).
+- **Node.js 22 LTS o superior** (probado con 24 y 25).
+- Conexión a internet para los videos de demo (YouTube).
 
 ```bash
 # Backend
 cd backend
 python -m venv ../venv
-../venv/Scripts/pip install -r requirements.txt   # Windows
+
+# Windows
+../venv/Scripts/pip install -r requirements.txt
 ../venv/Scripts/python manage.py migrate
 ../venv/Scripts/python manage.py seed_data
 ../venv/Scripts/python manage.py runserver 8000
 
+# macOS / Linux
+../venv/bin/pip install -r requirements.txt
+../venv/bin/python manage.py migrate
+../venv/bin/python manage.py seed_data
+../venv/bin/python manage.py runserver 8000
+```
+
+```bash
 # Frontend (otra terminal)
 cd frontend
-npm install
+npm ci          # instala exactamente las versiones del package-lock
 npm run dev
 ```
 
-Abrir http://localhost:5173. El frontend redirige `/api` a `localhost:8000`.
+Abrir http://localhost:5173. El frontend redirige `/api` y `/uploads` a
+`localhost:8000`.
+
+Si el puerto 8000 está ocupado, usa `python manage.py runserver 8001` y cambia el
+proxy en `frontend/vite.config.ts`. Si el 5173 está ocupado, Vite elige el
+siguiente puerto automáticamente.
+
+### Videos de la demo
+
+Los cursos de ejemplo usan **URLs públicas de YouTube**, no archivos locales. No
+hace falta descargar ni subir videos para probar la reproducción. Si no hay
+internet, el player mostrará un error; el resto de la app funciona igual.
+
+### Solución de problemas
+
+- **`npm warn reify invalid or damaged lockfile detected`**: es un aviso de npm 11
+  con este `package-lock.json`. El install continúa y termina bien. Si molesta,
+  usa `npm install` en lugar de `npm ci`.
+- **Aviso de chunk > 500 kB al compilar**: es normal en esta demo (React + varias
+  librerías). No impide el build.
+- **`{"detail": "Frontend not built"}` (503)**: estás ejecutando solo Django sin
+  compilar el frontend. Usa `npm run dev` en otra terminal, o compila con
+  `npm run build:prod`.
+- **Puerto ocupado**: cambia el puerto de Django (`runserver 8001`) y ajusta el
+  proxy en `frontend/vite.config.ts`, o deja que Vite elija otro puerto.
+- **Un video no carga**: verifica la conexión a internet y que el video permita
+  embed. Los cursos de demo usan YouTube.
 
 ## Limitaciones conocidas
 
 1. **Credenciales demo compartidas**: `admin123` para todas las cuentas. No usar
    con datos reales.
 2. **Datos ficticios**: la base solo contiene partners y cursos de ejemplo.
-3. **Uploads efímeros**: los archivos subidos a `backend/uploads/` se pierden en
-   cada deploy o reinicio de Render. Falta migrar a almacenamiento persistente
-   (S3, R2 o similar).
+3. **Uploads efímeros**: los archivos nuevos que se suban a `backend/uploads/` se
+   pierden en cada deploy o reinicio de Render. Falta migrar a almacenamiento
+   persistente (S3, R2 o similar).
 4. **Postgres free de Render**: el plan gratuito caduca a los 30 días. Antes de
    eso hay que pasar a un plan pago o usar Neon/Supabase.
 5. **Build**: el deploy usa `npm run build:prod` (Vite). `npm run build` incluye
    `tsc` y todavía reporta errores de tipos que no afectan al bundle.
-6. **Seguridad pendiente**: rate limiting, política de contraseñas, cookies
-   seguras y revisión de permisos antes de cualquier uso real.
+6. **Seguridad pendiente**: verificar la firma del login con Google, poner
+   `IsAuthenticated` por defecto en la API, proteger `/uploads/`, restringir CORS
+   y activar cookies seguras/HSTS antes de cualquier uso real.
 
 ## Uso y alcance
 
