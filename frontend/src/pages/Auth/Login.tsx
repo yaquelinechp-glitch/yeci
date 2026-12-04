@@ -77,7 +77,7 @@ function LoginForm() {
   return (
     <>
       <Header />
-      <div className="gradient-hero relative min-h-dvh overflow-x-hidden flex items-center justify-center px-4 pt-16 pb-10 sm:px-6 lg:pt-20 lg:pb-14">
+      <div className="gradient-hero relative min-h-dvh overflow-x-clip flex items-center justify-center px-4 pt-20 pb-10 sm:px-6 lg:pb-14">
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-brand-green/20 blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(0,0,0,0.22),transparent_62%)]" />
@@ -117,7 +117,7 @@ function LoginForm() {
             </div>
 
             {/* Form panel */}
-            <div className="p-6 sm:p-9 lg:p-10">
+            <div className="min-w-0 p-6 sm:p-9 lg:p-10">
               <div className="mb-7">
                 <span className="lg:hidden inline-flex items-center gap-2 rounded-full bg-aconso-50 border border-aconso-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-aconso-600">
                   <span className="w-1.5 h-1.5 rounded-full bg-aconso-500" />
